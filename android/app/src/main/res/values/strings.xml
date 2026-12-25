@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">বিসমিল্লাহ-হোমিও আল-শিফা</string>
+    <string name="title_activity_main">বিসমিল্লাহ-হোমিও আল-শিফা</string>
+    <string name="package_name">com.bismillahhomeo.homeoindexbd</string>
+    <string name="custom_url_scheme">com.bismillahhomeo.homeoindexbd</string>
+</resources>

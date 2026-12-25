@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Indexdb — Homeo Indexbd</title>
+<style>
+:root{
+  --ink:#1e293b;
+  --muted:#64748b;
+  --line:#dbe3ec;
+  --soft:#f8fafc;
+  --accent:#176b55;
+  --accent-dark:#125443;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:100%;
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+  color:var(--ink);
+  background:#f1f5f9;
+  overflow-x:hidden;
+}
+body{padding:6px}
+.app{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin:0 auto;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 4px 18px rgba(15,23,42,.06);
+
+  container-type:inline-size;
+  container-name:clinic-app;
+}
+header{
+  position:relative;
+  padding:10px 14px;
+  background:var(--accent);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+}
+.header-brand{min-width:0}
+header h1{font-size:20px;margin:0;overflow-wrap:anywhere}
+header p{margin:2px 0 0;font-size:12px;opacity:.92;overflow-wrap:anywhere}
+.header-menu-btn{
+  width:36px;
+  height:36px;
+  min-width:36px;
+  min-height:36px;
+  padding:0;
+  border:1px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.14);
+  color:#fff;
+  font-size:19px;
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+}
+main{padding:8px;min-width:0}
+.section{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  margin-bottom:8px;
+  background:#fff;
+  min-width:0;
+}
+.section h2{font-size:14px;margin:0 0 6px;overflow-wrap:anywhere}
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:6px;
+}
+.section-head h2{margin:0}
+.entry-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.fields{
+  display:grid;
+  grid-template-columns:minmax(140px,1.2fr) minmax(70px,.55fr) minmax(115px,.9fr) minmax(135px,1.1fr);
+  gap:6px;
+  flex:1 1 540px;
+  min-width:0;
+}
+.field{min-width:0}
+.field input{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  height:34px;
+  border:1px solid #cbd5e1;
+  border-radius:6px;
+  padding:5px 8px;
+  font:inherit;
+  font-size:13px;
+  background:#fff;
+}
+.actions{display:flex;flex:0 1 auto;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+.actions.extra-hidden .extra-action{display:none!important}
+button{
+  border:0;
+  border-radius:6px;
+  padding:5px 9px;
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:32px;
+  max-width:100%;
+  white-space:nowrap;
+}
+button.primary{background:var(--accent);color:#fff}
+button.primary:hover{background:var(--accent-dark)}
+button.secondary{background:#e2e8f0;color:#1e293b}
+button.secondary:hover{background:#cbd5e1}
+.status{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.status.is-hidden{display:none!important}
+/* Disease picker popup - same interaction as online portal */
+.disease-picker-backdrop{display:none;position:fixed;inset:0;z-index:11000;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:12px}
+.disease-picker-backdrop.is-open{display:flex}
+.disease-picker-dialog{width:min(100%,680px);max-height:85vh;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 18px 55px rgba(0,0,0,.25)}
+.disease-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px}
+.disease-picker-head h3{margin:0;font-size:17px}
+.disease-picker-list{overflow:auto;min-height:80px;padding:6px 2px}
+.disease-summary{font-size:13px;line-height:1.7;margin-top:9px;overflow-wrap:anywhere;color:var(--ink)}
+.disease-summary .muted{color:var(--muted)}
+.selected-disease-pads{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-top:7px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#f8fbfa;width:100%;max-height:104px;min-height:42px;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;overscroll-behavior:contain}
+.disease-pad-wrap{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 6px;border:1px solid #b9d7ce;border-radius:7px;background:#eef4f2;flex:0 0 auto}
+.disease-pad-check{width:14px;height:14px;min-height:14px;margin:0;flex:0 0 14px;accent-color:var(--accent);cursor:pointer}
+.disease-pad{background:transparent;color:#145b4c;border:0;border-radius:4px;padding:3px 2px;font-size:13px;min-height:26px;max-width:100%;white-space:nowrap;cursor:pointer}
+.disease-pad.active{font-weight:700;text-decoration:underline}
+.diseases{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;min-width:0;line-height:1.3}
+.disease{display:inline-flex;gap:4px;align-items:center;min-width:0;cursor:pointer;user-select:none}
+.disease input{width:13px;height:13px;min-height:13px;flex:0 0 13px;margin:0;accent-color:var(--accent);cursor:pointer}
+.disease span{font-size:12px;line-height:1.3;white-space:nowrap}
+.table-wrap{overflow-x:auto;overflow-y:hidden;width:100%;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+table{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px;table-layout:auto}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;min-width:88px}
+th{background:var(--soft)}
+.editable-cell{outline:none;cursor:text;min-width:48px}
+.editable-cell:focus{background:#f0fdf4;box-shadow:inset 0 0 0 1.5px var(--accent)}
+#selectedRows input[type="checkbox"]{width:13px;height:13px;min-height:13px;margin:0;vertical-align:middle;accent-color:var(--accent)}
+#databaseRows button{min-height:20px;height:20px;padding:0 6px;font-size:11px;border-radius:4px;vertical-align:middle}
+.empty{color:var(--muted);font-size:12px;padding:3px 0}
+.prescription{display:none;border:1px solid #94a3b8;padding:12px;margin-top:10px;background:#fff;max-width:100%;overflow-wrap:anywhere}
+.pad-head{text-align:center;border-bottom:2px solid #26364b;padding-bottom:9px;margin-bottom:12px}
+.prescription h3{text-align:center;margin:0 0 6px;font-size:22px;color:#172b46}
+.doctor{text-align:center;line-height:1.65;font-size:13px}
+.pad-footer{text-align:center;border-top:1px solid #94a3b8;padding-top:8px;margin-top:auto;font-size:12px;font-weight:700;color:#203047}
+.patientline{display:flex;flex-wrap:wrap;gap:6px 14px;border-block:1px solid #cbd5e1;padding:7px 0;margin:8px 0;font-size:12px}
+.db-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px;min-width:0}
+.db-toolbar input{flex:0 1 210px;width:210px;max-width:100%;min-width:130px;height:30px;border:1px solid #cbd5e1;border-radius:6px;padding:3px 8px;font:inherit;font-size:12px}
+.db-toolbar button{min-height:30px;height:30px;padding:3px 8px;font-size:11.5px}
+#databaseSection,#messagesSection{display:none}
+body.messages-view header,body.data-view header{display:none}
+body.messages-view main>.section:not(#messagesSection),body.data-view main>.section:not(#databaseSection){display:none!important}
+body.messages-view #messagesSection,body.data-view #databaseSection{display:block!important}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:20;align-items:center;justify-content:center;padding:12px}
+.modal{width:min(100%,430px);max-width:100%;background:#fff;border-radius:12px;padding:18px;box-shadow:0 16px 50px rgba(0,0,0,.2);overflow-wrap:anywhere}
+.modal h3{margin:0 0 8px;font-size:18px}
+.modal p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.6}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-actions button:last-child{grid-column:1/-1}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head h3{margin:0}
+.modal-close{min-width:32px;width:32px;height:32px;min-height:32px;padding:0;font-size:20px;line-height:1}
+.settings-field{display:grid;gap:5px;margin:12px 0;min-width:0}
+.settings-field input{width:100%;max-width:100%;min-width:0;height:40px;border:1px solid #cbd5e1;border-radius:7px;padding:8px;font:inherit}
+.sms-area{width:100%;max-width:100%;min-width:0;min-height:130px;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font:inherit;font-size:13px;resize:vertical}
+
+@media(max-width:768px){
+  body{padding:4px;font-size:15px}
+  main{padding:6px;min-width:0}
+  .section{padding:8px;min-width:0}
+  .entry-line{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:8px;
+    min-width:0;
+  }
+  .fields{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:7px;
+    flex:1 1 auto;
+    width:100%;
+    min-width:0;
+  }
+  .field{min-width:0}
+  .field input,.settings-field input,.sms-area{
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    min-height:42px;
+    font-size:15px;
+  }
+  .actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+    width:100%;
+    min-width:0;
+    margin-top:2px;
+  }
+  .actions button{
+    width:100%;
+    min-width:0;
+    min-height:38px;
+    padding:6px 8px;
+    font-size:13px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .actions #saveBtn{grid-column:1/-1}
+  button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .disease span{white-space:normal}
+  .table-wrap table{width:max-content;min-width:100%;font-size:14px;table-layout:auto}
+  .table-wrap th,.table-wrap td{min-width:100px;padding:8px 10px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+  #selectedTable th:first-child,#selectedTable td:first-child{min-width:76px;width:76px}
+  #databaseSection .table-wrap th,#databaseSection .table-wrap td{min-width:112px}
+}
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{padding:0;margin:0;background:#fff}
+  .app{border:0;box-shadow:none;overflow:visible}
+  header,.section:not(.print-section),.actions,.status,#databaseSection,#messagesSection,.modal-backdrop{display:none!important}
+  main{padding:0}
+  .print-section{display:block!important;border:0;padding:0;margin:0}
+  .prescription{display:flex!important;flex-direction:column;min-height:273mm;border:1px solid #8b98a8;padding:9mm;margin:0;break-inside:avoid}
+}
+
+@container clinic-app (max-width:640px){
+  body{padding:4px;font-size:15px}
+  main{padding:8px;min-width:0}
+  .section{padding:10px;min-width:0}
+  .entry-line{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:8px;
+    min-width:0;
+  }
+  .fields{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:7px;
+    flex:1 1 auto;
+    width:100%;
+    min-width:0;
+  }
+  .field{min-width:0}
+  .field input,.settings-field input,.sms-area{
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    min-height:42px;
+    font-size:15px;
+  }
+  .actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+    width:100%;
+    min-width:0;
+    margin-top:4px;
+  }
+  .actions button{
+    width:100%;
+    min-width:0;
+    min-height:40px;
+    padding:8px 9px;
+    font-size:13px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.35;
+  }
+  .actions #saveBtn{grid-column:1/-1}
+  button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .disease span{white-space:normal;overflow-wrap:anywhere}
+  .table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+  .table-wrap table{width:max-content;min-width:100%;font-size:14px;table-layout:auto}
+  .table-wrap th,.table-wrap td{min-width:100px;padding:8px 10px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+  #selectedTable th:first-child,#selectedTable td:first-child{min-width:76px;width:76px}
+  #databaseSection .table-wrap th,#databaseSection .table-wrap td{min-width:112px}
+  input,textarea,select,button{max-width:100%;min-width:0}
+}
+
+/* Mobile action buttons: keep Sent WhatsApp, Clear Select, All Select and Show More on one row. */
+@media (max-width: 768px) {
+  #actionBar.actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  #actionBar.actions #saveBtn { grid-column: 1 / -1; }
+  #actionBar.actions button {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 3px;
+    font-size: clamp(10px, 2.8vw, 13px);
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@container clinic-app (max-width: 640px) {
+  #actionBar.actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  #actionBar.actions #saveBtn { grid-column: 1 / -1; }
+  #actionBar.actions button {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 3px;
+    font-size: clamp(10px, 2.8vw, 13px);
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+
+/* Keep the three primary patient actions on one row on mobile. */
+@media (max-width: 768px) {
+  #actionBar.actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 6px;
+  }
+  #actionBar.actions #saveBtn { grid-column: 1; grid-row: 1; }
+  #actionBar.actions button[onclick="sendWhatsApp()"] { grid-column: 2; grid-row: 1; }
+  #actionBar.actions #toggleExtraBtn { grid-column: 3; grid-row: 1; }
+  #actionBar.actions button { width: 100%; min-width: 0; }
+}
+
+
+/* Click-only disease selection: compact chips, no checkboxes. */
+.disease-choice{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:27px;padding:3px 9px;margin:2px 3px 2px 0;
+  border:1px solid #cbd8d4;border-radius:7px;background:#f8fbfa;
+  color:#245b50;font:inherit;font-size:13px;line-height:1.15;
+  cursor:pointer;user-select:none;white-space:normal;
+}
+.disease-choice.selected{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.disease-choice:focus-visible,.disease-pad:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
+.selected-disease-pads{
+  display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px 5px;
+  margin-top:7px;padding:7px;border:1px solid var(--line);border-radius:8px;
+  background:#f8fbfa;width:100%;height:112px;max-height:112px;min-height:112px;
+  overflow-y:auto;overflow-x:hidden;box-sizing:border-box;overscroll-behavior:contain;
+}
+.disease-pad{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#eef4f2;color:#145b4c;border:1px solid #b9d7ce;
+  border-radius:6px;padding:2px 7px;font-size:13px;line-height:1.15;
+  min-height:23px;max-width:100%;white-space:normal;cursor:pointer;
+}
+.disease-pad.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+@media(max-width:768px){
+  .disease-picker-list{min-height:100px;max-height:52vh;padding:7px 3px}
+  .disease-choice{min-height:25px;padding:3px 7px;font-size:13px;margin:2px 2px 2px 0}
+  .selected-disease-pads{height:112px;min-height:112px;max-height:112px;gap:4px;padding:6px}
+  .disease-pad{min-height:22px;padding:2px 6px;font-size:12.5px}
+}
+
+
+
+/* Patient data entry expands in normal page flow; it never covers the header or disease pads */
+.patient-entry-launch{display:flex;justify-content:center;margin-bottom:10px}
+#diseasePickerBtn{display:none!important}
+.patient-entry-launch #patientEntryBtn{min-width:190px;max-width:100%;white-space:normal}
+.patient-entry-inline{width:100%;margin:0 0 12px 0}
+.patient-entry-dialog{width:100%;max-width:100%;max-height:none;overflow:visible;box-sizing:border-box}
+.patient-entry-dialog .entry-line{margin-top:12px}
+.patient-entry-dialog .modal-head{display:flex;align-items:center;justify-content:space-between;background:transparent;z-index:1;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.patient-entry-dialog .fields{width:100%}
+
+/* Mouse Column Resize */
+.table-wrap table {
+  table-layout: fixed;
+  width: max-content;
+  min-width: 100%;
+}
+
+.table-wrap th {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 9px;
+  height: 100%;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+  z-index: 10;
+}
+
+.col-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  right: 3px;
+  height: 60%;
+  width: 2px;
+  background: #64748b;
+}
+
+.table-wrap.is-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="header-brand">
+    <h1>Offline Indexdb</h1>
+    <p>অফলাইন রোগ নির্বাচন ও রোগীর প্রেসক্রিপশন (Homeo Indexbd)</p>
+  </div>
+  <button class="header-menu-btn" type="button" aria-label="Menu" title="Menu" onclick="toggleDiseasePicker();this.setAttribute('aria-expanded',String(document.getElementById('diseasePickerModal').classList.contains('is-open')))" aria-expanded="false">☰</button>
+</header>
+
+<main>
+<section class="section patient-entry-launch">
+  <button class="primary" id="patientEntryBtn" type="button" aria-expanded="false" onclick="togglePatientEntry()">রোগীর ডাটা এন্ট্রি</button>
+</section>
+<div id="patientEntryModal" class="patient-entry-inline" style="display:none" aria-labelledby="patientEntryTitle">
+  <div class="section patient-entry-dialog">
+    
+<div class="entry-line">
+    <div class="fields">
+      <div class="field"><input id="name" aria-label="রোগীর নাম" autocomplete="name" placeholder="রোগীর নাম *"></div>
+      <div class="field"><input id="age" aria-label="বয়স" inputmode="numeric" maxlength="3" pattern="[0-9]{1,3}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,3)" placeholder="বয়স"></div>
+      <div class="field"><input id="mobile" aria-label="মোবাইল" type="tel" inputmode="numeric" maxlength="11" pattern="[0-9]{11}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)" placeholder="মোবাইল (১১ সংখ্যা)"></div>
+      <div class="field"><input id="address" aria-label="রোগীর ঠিকানা" placeholder="রোগীর ঠিকানা"></div>
+    </div>
+    <div class="actions extra-hidden" id="actionBar">
+      <button class="primary" id="saveBtn" type="button" onclick="savePatient()">Save</button>
+      <button class="secondary extra-action" type="button" onclick="reloadOfflineFromCache()">Refresh</button>
+      <button class="secondary extra-action" type="button" onclick="printPrescription()">Print</button>
+      <button class="secondary" type="button" onclick="sendWhatsApp()">Sent SMS</button>
+      <button class="secondary" type="button" onclick="openPowerModal()">Power Add</button>
+      <button class="secondary extra-action" type="button" title="WhatsApp নম্বর সেটিংস" aria-label="WhatsApp নম্বর সেটিংস" onclick="openWhatsAppSettings()">⚙️</button>
+      <button class="secondary" type="button" id="clearSelectBtn" onclick="clearHomeSelection()">Clear Select</button>
+      <button class="secondary" type="button" id="allSelectBtn" onclick="toggleAllSelection()">All Select</button>
+      <button class="secondary" type="button" id="hideColumnBtn" onclick="toggleOptionalColumns()">Hide Column</button>
+      <button class="secondary extra-action" type="button" onclick="document.getElementById('offlineImportInput').click()">Import</button>
+      <input id="offlineImportInput" type="file" accept="application/json,.json" hidden onchange="importOfflineBundle(event)">
+      <button class="secondary extra-action" type="button" onclick="clearAllInputsAndSelection()">Clear</button>
+      <button class="secondary extra-action" type="button" onclick="focusIdSearch()">Search(ID NO)</button>
+      <button class="secondary extra-action" type="button" onclick="toggleDatabase()">View Data</button>
+      <button class="secondary extra-action" type="button" onclick="openMessagesView()">Messages View</button>
+      <button class="secondary extra-action" type="button" onclick="exportData()">Export JSON</button>
+      <button class="secondary" id="toggleExtraBtn" type="button" onclick="toggleExtraButtons()">Show More</button>
+    </div>
+  </div>
+  <div class="status is-hidden" id="patientStatus" role="status"></div>
+
+  </div>
+</div>
+
+<section class="section">
+  <button class="primary" id="diseasePickerBtn" type="button" onclick="toggleDiseasePicker()" hidden style="display:none!important; width:fit-content; max-width:100%; margin:0 auto; text-align:center; white-space:normal;">রোগের নাম নির্বাচন করুন</button>
+  <div id="selectedDiseaseSummary" class="disease-summary"><span class="muted">এখনো কোনো রোগ নির্বাচন করা হয়নি।</span></div>
+</section>
+<div class="disease-picker-backdrop" id="diseasePickerModal" role="dialog" aria-modal="true" aria-labelledby="diseasePickerTitle" onclick="if(event.target===this)toggleDiseasePicker(false)">
+  <div class="disease-picker-dialog">
+    <div class="disease-picker-head"><h3 id="diseasePickerTitle">রোগের নাম নির্বাচন করুন</h3><button class="secondary modal-close" type="button" onclick="toggleDiseasePicker(false)" aria-label="বন্ধ করুন">×</button></div>
+    <div id="diseaseList" class="diseases disease-picker-list"><div class="empty">Import বাটনে ক্লিক করে JSON ফাইল আপলোড করুন।</div></div>
+    <div style="display:flex;justify-content:flex-end;padding-top:10px;border-top:1px solid var(--line)"><button class="secondary" type="button" onclick="toggleDiseasePicker(false)">বন্ধ করুন</button></div>
+  </div>
+</div>
+
+<section class="section">
+  <h2>নির্বাচিত ওষুধের বিবরণ</h2>
+  <div class="table-wrap">
+    <table id="selectedTable">
+      <thead><tr><th>মার্ক</th><th>রোগের নাম</th><th>লক্ষণ</th><th>ওষুধ</th><th>শক্তি</th><th data-col="instruction">খাওয়ার নিয়ম</th><th data-col="test">পরীক্ষা</th><th data-col="comment">মন্তব্য</th></tr></thead>
+      <tbody id="selectedRows"><tr><td colspan="8" class="empty">এখনো কোনো রোগ নির্বাচন করা হয়নি।</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section print-section">
+  <div class="prescription" id="printArea">
+    <div class="pad-head">
+      <h3>বিসমিল্লাহ-হোমিও আল-শিফা</h3>
+      <div class="doctor"><strong>ডা. হাফসা সুলতানা</strong><br>DHMS • BHB, Dhaka<br>রেজিঃ নং: 807690<br>চেম্বার: চাঁদ পাড়া বাজার</div>
+    </div>
+    <div class="patientline">
+      <span><b>ID নং:</b> <span id="printId">Save করার পর তৈরি হবে</span></span>
+      <span><b>রোগী:</b> <span id="printName"></span></span>
+      <span><b>বয়স:</b> <span id="printAge"></span></span>
+      <span><b>মোবাইল:</b> <span id="printMobile"></span></span>
+      <span><b>ঠিকানা:</b> <span id="printAddress"></span></span>
+    </div>
+    <div><b>সমস্যা:</b> <span id="printProblem"></span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>রোগের নাম</th><th>লক্ষণ</th><th>ওষুধ</th><th>শক্তি</th><th>খাওয়ার নিয়ম</th></tr></thead>
+        <tbody id="printRows"></tbody>
+      </table>
+    </div>
+    <div class="pad-footer">বিস্তারিত জানতে ভিজিট করুন: www.hemoallshifa.com</div>
+  </div>
+</section>
+
+<section class="section" id="messagesSection">
+  <div class="section-head">
+    <h2>Messages View — অফলাইন নোট / মেসেজ</h2>
+    <button class="primary" type="button" onclick="closeMessagesView()">← Back Home</button>
+  </div>
+  <div class="empty">অফলাইন মোডে লোকাল রোগীর রেকর্ড ও SMS Draft ব্যবহার করা যায়।</div>
+</section>
+
+<section class="section" id="databaseSection">
+  <div class="section-head">
+    <h2>রোগীর ডাটা (Offline Indexdb)</h2>
+    <button class="primary" type="button" onclick="backHome()">← Back Home</button>
+  </div>
+  <div class="db-toolbar">
+    <input id="idSearch" placeholder="ID লিখুন (যেমন HOME-000001)" oninput="searchById()">
+    <button class="primary" type="button" onclick="searchById()">ID Search</button>
+    <button class="secondary" type="button" onclick="loadDatabase()">সব ডাটা</button>
+    <button class="secondary" type="button" onclick="cleanData()">Clean Data</button>
+    <button class="secondary" type="button" onclick="exportData()">Export JSON</button>
+    <button class="secondary" type="button" onclick="document.getElementById('importFile').click()">Import JSON</button>
+    <input id="importFile" type="file" accept="application/json,.json" hidden onchange="importData(event)">
+  </div>
+  <div class="status is-hidden" id="dbStatus" role="status"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>তারিখ</th><th>রোগীর নাম</th><th>বয়স</th><th>মোবাইল</th><th>সমস্যা / রোগ</th><th>ওষুধের সিরিয়াল</th><th>SMS Draft</th><th>Action</th></tr></thead>
+      <tbody id="databaseRows"><tr><td colspan="9" class="empty">ডাটা লোড হচ্ছে...</td></tr></tbody>
+    </table>
+  </div>
+</section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="powerModal" role="dialog" aria-modal="true" aria-labelledby="powerTitle" onclick="if(event.target===this)closePowerModal()">
+  <div class="modal">
+    <div class="modal-head"><h3 id="powerTitle">Power Add — শক্তি ও খাওয়ার নিয়ম</h3><button class="secondary modal-close" type="button" onclick="closePowerModal()" aria-label="বন্ধ করুন">×</button></div>
+    <p>ওষুধের নাম ছাড়াই প্রতিটি শক্তির জন্য একটি সাধারণ খাওয়ার নিয়ম সংরক্ষণ করুন।</p>
+    <div class="settings-field"><label for="powerValue">শক্তি</label><input id="powerValue" type="text" placeholder="যেমন: Q, 6, 30, 200, 1M" onchange="loadPowerRuleIntoModal()"></div>
+    <div class="settings-field"><label for="powerInstruction">খাওয়ার নিয়ম</label><textarea id="powerInstruction" class="sms-area" placeholder="চিকিৎসকের অনুমোদিত খাওয়ার নিয়ম লিখুন"></textarea></div>
+    <div class="modal-actions"><button class="primary" type="button" onclick="savePowerRule()">Save</button><button class="secondary" type="button" onclick="clearPowerForm()">নতুন নিয়ম</button><button class="secondary" type="button" onclick="closePowerModal()">বন্ধ করুন</button></div>
+    <p id="powerStatus" role="status" style="margin-top:10px"></p>
+    <div class="settings-field"><strong>সংরক্ষিত শক্তি ও খাওয়ার নিয়ম</strong><div id="savedPowerRulesList" style="margin-top:8px"></div></div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="whatsappSettingsModal" role="dialog" aria-modal="true" aria-labelledby="whatsappSettingsTitle" onclick="if(event.target===this)closeWhatsAppSettings()">
+  <div class="modal">
+    <div class="modal-head"><h3 id="whatsappSettingsTitle">WhatsApp নম্বর সেটিংস</h3><button class="secondary modal-close" type="button" onclick="closeWhatsAppSettings()" aria-label="বন্ধ করুন">×</button></div>
+    <div class="settings-field"><label for="clinicWhatsAppInput">ক্লিনিকের WhatsApp নম্বর</label><input id="clinicWhatsAppInput" type="tel" inputmode="tel" placeholder="017XXXXXXXX"></div>
+    <p id="whatsappSettingsStatus">নম্বরটি এই ব্রাউজারের Local Database-এ সংরক্ষিত হবে।</p>
+    <div class="modal-actions"><button class="primary" type="button" onclick="saveWhatsAppSettings()">নম্বর Save করুন</button><button class="secondary" type="button" onclick="closeWhatsAppSettings()">বন্ধ করুন</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="whatsModal" role="dialog" aria-modal="true" aria-labelledby="whatsTitle">
+  <div class="modal">
+    <h3 id="whatsTitle">রোগীকে SMS পাঠাবেন?</h3>
+    <p id="whatsInfo">রোগীর তথ্য সেভ হয়েছে। রোগীকে মেসেজ পাঠাতে চান?</p>
+    <div class="modal-actions" id="patientConfirmActions"><button class="primary" type="button" onclick="showPatientChannels()">YES</button><button class="secondary" type="button" onclick="closeWhatsModal()">NO</button></div>
+    <div class="modal-actions" id="patientChannelActions" style="display:none"><button class="primary" type="button" onclick="openPatientWhatsApp()">WhatsApp</button><button class="primary" type="button" onclick="openPatientSMS()">Mobile SMS</button><button class="secondary" type="button" onclick="closeWhatsModal()">পরে পাঠাব</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="smsModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>SMS Draft</h3>
+    <p id="smsInfo"></p>
+    <textarea id="smsDraftText" class="sms-area"></textarea>
+    <div class="modal-actions" style="margin-top:10px"><button class="primary" type="button" onclick="saveSmsDraft()">Save Draft</button><button class="secondary" type="button" onclick="copySmsDraft()">Copy</button><button class="secondary" type="button" onclick="closeSmsModal()">Close</button></div>
+  </div>
+</div>
+
+<script>
+
+function setupHideExtraButtons() {
+  const bar = document.getElementById('actionBar');
+  if (!bar) return;
+
+  bar.querySelectorAll('button').forEach(btn => {
+    const alwaysVisible =
+      btn.id === 'saveBtn' ||
+      btn.id === 'toggleExtraBtn' ||
+      btn.getAttribute('onclick') === 'sendWhatsApp()';
+
+    if (!alwaysVisible) {
+      btn.classList.add('extra-action');
+    }
+  });
+}
+
+function toggleExtraButtons() {
+  const bar = document.getElementById('actionBar');
+  const btn = document.getElementById('toggleExtraBtn');
+
+  if (!bar || !btn) return;
+
+  const isHidden = bar.classList.toggle('extra-hidden');
+  btn.textContent = isHidden ? 'Show More' : 'Hide Extra';
+}
+
+setupHideExtraButtons();
+
+const DEFAULT_CLINIC_WHATSAPP = '01757445236';
+const DB_NAME = 'OfflineIndexdbStore';
+const DB_VERSION = 1;
+
+let medicineData = [];
+let lastSaved = null;
+let dbReady = null;
+let currentSmsId = null;
+let clinicWhatsAppNumber = DEFAULT_CLINIC_WHATSAPP;
+let selectedMedicineRows = new Set();
+let activeDiseaseName = '';
+let padSelectedDiseases = new Set();
+let masterSelectedDiseases = new Set();
+const DISEASE_SELECTION_STORAGE_KEY = 'homeo_disease_selection_v1_offline';
+function readDiseaseSelectionState(){
+  try{
+    const raw=localStorage.getItem(DISEASE_SELECTION_STORAGE_KEY);
+    const state=raw?JSON.parse(raw):{};
+    return {
+      master:Array.isArray(state.master)?state.master.filter(x=>typeof x==='string'):[],
+      pads:Array.isArray(state.pads)?state.pads.filter(x=>typeof x==='string'):[],
+      active:typeof state.active==='string'?state.active:''
+    };
+  }catch(e){return {master:[],pads:[],active:''};}
+}
+function saveDiseaseSelectionState(){
+  try{
+    localStorage.setItem(DISEASE_SELECTION_STORAGE_KEY,JSON.stringify({
+      master:selectedMasterDiseases(),
+      pads:[...padSelectedDiseases],
+      active:activeDiseaseName
+    }));
+  }catch(e){}
+}
+
+let powerRules = [];
+let patientStatusTimer = null;
+
+function val(id){return document.getElementById(id).value.trim()}
+function escapeHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escapeJs(v){return String(v||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+
+function toggleExtraButtons(){
+  const bar=document.getElementById('actionBar');
+  const btn=document.getElementById('toggleExtraBtn');
+  if(!bar||!btn)return;
+  const isHidden=bar.classList.toggle('extra-hidden');
+  btn.textContent=isHidden?'Show More':'Hide Extra';
+}
+
+function showTransientPatientStatus(text, color, autoHideMs = 2500){
+  const status = document.getElementById('patientStatus');
+  if(!status)return;
+  if(patientStatusTimer){clearTimeout(patientStatusTimer);patientStatusTimer=null;}
+  if(!text){status.textContent='';status.classList.add('is-hidden');return;}
+  status.style.color = color || '#067647';
+  status.textContent = text;
+  status.classList.remove('is-hidden');
+  if(autoHideMs > 0){
+    patientStatusTimer = setTimeout(()=>{status.textContent='';status.classList.add('is-hidden');}, autoHideMs);
+  }
+}
+
+function openDB(){
+  if(dbReady)return dbReady;
+  dbReady=new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,DB_VERSION);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains('records'))db.createObjectStore('records',{keyPath:'id'});
+      if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'key'});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error('Offline database খুলতে সমস্যা হয়েছে।'));
+  });
+  return dbReady;
+}
+function txDone(tx){
+  return new Promise((resolve,reject)=>{
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error||new Error('ডাটা সংরক্ষণ হয়নি।'));
+  });
+}
+async function dbAll(){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction('records','readonly').objectStore('records').getAll();
+    req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))));
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function dbGet(id){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction('records','readonly').objectStore('records').get(id);
+    req.onsuccess=()=>resolve(req.result||null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function getMeta(key){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction('meta','readonly').objectStore('meta').get(key);
+    req.onsuccess=()=>resolve(req.result?req.result.value:null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function putMeta(key,value){
+  const db=await openDB(),tx=db.transaction('meta','readwrite');
+  tx.objectStore('meta').put({key,value});
+  await txDone(tx);
+}
+
+async function importOfflineBundle(event){
+  const file = event.target.files?.[0];
+  if(!file)return;
+  try{
+    const parsed = JSON.parse(await file.text());
+    const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.medicines) ? parsed.medicines : null);
+    if(!Array.isArray(list))throw new Error('সঠিক ওষুধের JSON ফাইল নয়।');
+
+    medicineData = list.map(r=>({...r, dose: (r.dose || r.power || r.potency || '')}));
+    powerRules = normalizeSavedPowerRules(Array.isArray(parsed.powerRules) ? parsed.powerRules : powerRules);
+    selectedMedicineRows = new Set(Array.isArray(parsed.checkedIndices) ? parsed.checkedIndices.map(Number) : []);
+
+    await putMeta('offlineMedicines', medicineData);
+    await putMeta('powerRules', powerRules);
+    await putMeta('offlineCheckedIndices', [...selectedMedicineRows]);
+
+    renderDiseases(Array.isArray(parsed.checkedDiseases) ? parsed.checkedDiseases : []);
+    showTransientPatientStatus('✓ JSON ডেটা Import ও লোকালি অটো-সেভ সম্পন্ন ('+medicineData.length+'টি সারি)।', '#067647', 2500);
+  }catch(e){
+    showTransientPatientStatus('✗ Import হয়নি: '+(e&&e.message?e.message:String(e)), '#b42318', 3500);
+  }finally{
+    event.target.value='';
+  }
+}
+
+async function reloadOfflineFromCache(){
+  const cached = await getMeta('offlineMedicines');
+  const savedIdx = await getMeta('offlineCheckedIndices');
+  if(Array.isArray(cached) && cached.length){
+    medicineData = cached;
+    selectedMedicineRows = new Set(Array.isArray(savedIdx) ? savedIdx.map(Number) : []);
+    renderDiseases();
+    showTransientPatientStatus('✓ সংরক্ষিত লোকাল ডেটা লোড হয়েছে।', '#067647', 2000);
+  }else{
+    showTransientPatientStatus('লোকাল স্টোরেজে কোনো ওষুধের ডেটা নেই। Import করুন।', '#b45309', 2500);
+  }
+}
+
+function toggleAllSelection(){
+  const btn=document.getElementById('allSelectBtn');
+  const diseases=[...new Set(medicineData.map(x=>String(x.disease||'').trim()).filter(Boolean))];
+  const allRows=medicineData.map((_,i)=>i);
+  const allSelected=allRows.length>0 && allRows.every(i=>selectedMedicineRows.has(i)) && diseases.every(d=>masterSelectedDiseases.has(d)) && diseases.every(d=>padSelectedDiseases.has(d));
+  if(allSelected){
+    masterSelectedDiseases.clear();padSelectedDiseases.clear();selectedMedicineRows.clear();activeDiseaseName='';
+    if(btn)btn.textContent='All Select';
+  }else{
+    masterSelectedDiseases=new Set(diseases);padSelectedDiseases=new Set(diseases);selectedMedicineRows=new Set(allRows);
+    if(btn)btn.textContent='Unselect All';
+  }
+  saveDiseaseSelectionState();
+  renderDiseases();
+  putMeta('offlineCheckedIndices', [...selectedMedicineRows]).catch(()=>{});
+  renderSelected();
+}
+function clearHomeSelection(){
+  const allBtn=document.getElementById('allSelectBtn');
+  if(allBtn)allBtn.textContent='All Select';
+  masterSelectedDiseases.clear();selectedMedicineRows.clear();padSelectedDiseases.clear();activeDiseaseName='';saveDiseaseSelectionState();updateDiseaseSummary();renderDiseases();
+  renderSelected();
+  showTransientPatientStatus('✓ সিলেকশন মুছে ফেলা হয়েছে।', '#067647', 2000);
+  saveDiseaseSelectionState();
+}
+
+function clearAllInputsAndSelection(){
+  ['name','age','mobile','address'].forEach(id=>{document.getElementById(id).value='';});
+  clearHomeSelection();
+}
+
+function focusIdSearch(){
+  toggleDatabase();
+  setTimeout(()=>{
+    const input = document.getElementById('idSearch');
+    if(input){input.focus();input.select?.();}
+  }, 50);
+}
+
+function renderDiseases(precheckedDiseases = []){
+  const box=document.getElementById('diseaseList');
+  const saved=readDiseaseSelectionState();
+  const diseases=[...new Set(medicineData.map(x=>String(x.disease||'').trim()).filter(Boolean))];
+  if(!diseases.length){box.innerHTML='<div class="empty">কোনো রোগের নাম পাওয়া যায়নি।</div>';updateDiseaseSummary();renderSelected();return;}
+  const validDiseases=new Set(diseases);
+  masterSelectedDiseases=new Set([...masterSelectedDiseases,...saved.master,...precheckedDiseases].filter(d=>validDiseases.has(d)));
+  padSelectedDiseases=new Set([...padSelectedDiseases,...saved.pads].filter(d=>validDiseases.has(d)&&masterSelectedDiseases.has(d)));
+  if(saved.active && masterSelectedDiseases.has(saved.active))activeDiseaseName=saved.active;
+  box.innerHTML=diseases.map(d=>'<button type="button" class="disease-choice '+(masterSelectedDiseases.has(d)?'selected':'')+'" aria-pressed="'+(masterSelectedDiseases.has(d)?'true':'false')+'" onclick="toggleMasterDisease(decodeURIComponent(\''+encodeURIComponent(d)+'\'))">'+escapeHtml(d)+'</button>').join('');
+  updateDiseaseSummary();renderSelected();saveDiseaseSelectionState();
+}
+function togglePatientEntry(force){
+  const panel=document.getElementById('patientEntryModal');
+  if(!panel)return;
+  const open=typeof force==='boolean'?force:panel.style.display==='none';
+  panel.style.display=open?'block':'none';
+  const btn=document.getElementById('patientEntryBtn');
+  if(btn)btn.setAttribute('aria-expanded',String(open));
+}
+function toggleDiseasePicker(force){
+  const modal=document.getElementById('diseasePickerModal');if(!modal)return;
+  const open=typeof force==='boolean'?force:!modal.classList.contains('is-open');
+  modal.classList.toggle('is-open',open);
+}
+function updateDiseaseSummary(){
+  const box=document.getElementById('selectedDiseaseSummary');if(!box)return;
+  const names=selectedMasterDiseases();
+  padSelectedDiseases=new Set([...padSelectedDiseases].filter(d=>names.includes(d)));
+  if(!names.includes(activeDiseaseName))activeDiseaseName=names[0]||'';
+  box.innerHTML=names.length?'<div class="selected-disease-pads">'+names.map(d=>'<button type="button" class="disease-pad '+(padSelectedDiseases.has(d)?'active':'')+'" aria-pressed="'+(padSelectedDiseases.has(d)?'true':'false')+'" onclick="togglePadDisease(decodeURIComponent(\''+encodeURIComponent(d)+'\'))">'+escapeHtml(d)+'</button>').join('')+'</div>':'<span class="muted">এখনো কোনো রোগ নির্বাচন করা হয়নি।</span>';
+}
+function togglePadDisease(disease){
+  if(!masterSelectedDiseases.has(disease))return;
+  if(padSelectedDiseases.has(disease))padSelectedDiseases.delete(disease);else padSelectedDiseases.add(disease);
+  activeDiseaseName=disease;updateDiseaseSummary();renderSelected();saveDiseaseSelectionState();
+}
+function toggleMasterDisease(disease){
+  if(masterSelectedDiseases.has(disease)){
+    masterSelectedDiseases.delete(disease);padSelectedDiseases.delete(disease);
+    medicineData.forEach((r,i)=>{if(String(r.disease||'').trim()===disease)selectedMedicineRows.delete(i)});
+    if(activeDiseaseName===disease)activeDiseaseName='';
+  }else{masterSelectedDiseases.add(disease);activeDiseaseName=disease;}
+  saveDiseaseSelectionState();
+  renderDiseases();
+}
+function selectedMasterDiseases(){
+  const order=[...new Set(medicineData.map(x=>String(x.disease||'').trim()).filter(Boolean))];
+  return order.filter(d=>masterSelectedDiseases.has(d));
+}
+function selectedPadDiseaseNames(){return selectedMasterDiseases().filter(d=>padSelectedDiseases.has(d))}
+
+function toggleMedicineRow(index,checked){
+  if(checked)selectedMedicineRows.add(Number(index));
+  else selectedMedicineRows.delete(Number(index));
+  putMeta('offlineCheckedIndices', [...selectedMedicineRows]).catch(()=>{});
+  updatePrintFromSelection();
+}
+function normalizePower(value){
+  const v=String(value||'').trim().toUpperCase().replace(/\s+/g,'');
+  return v==='1M'?'1M':v;
+}
+function findPowerRule(power){
+  const potency=normalizePower(power);
+  if(!potency)return null;
+  return powerRules.find(x=>normalizePower(x.power||x.potency)===potency) || null;
+}
+function normalizeSavedPowerRules(items){
+  const byPower=new Map();
+  (Array.isArray(items)?items:[]).forEach(x=>{
+    const power=normalizePower(x && (x.power||x.potency));
+    const instruction=String(x && x.instruction || '').trim();
+    if(power && instruction) byPower.set(power,{power,instruction});
+  });
+  return [...byPower.values()];
+}
+function applyPowerRuleToRow(index, clearIfMissing=true){
+  const r=medicineData[Number(index)]; if(!r)return;
+  const found=findPowerRule(r.dose);
+  if(found)r.instruction=String(found.instruction||'');
+  else if(clearIfMissing)r.instruction='';
+  const row=document.querySelector('#selectedRows tr[data-row-index="'+Number(index)+'"]');
+  if(row){const cell=row.querySelector('[data-field="instruction"]');if(cell)cell.textContent=r.instruction||'';}
+  putMeta('offlineMedicines',medicineData).catch(()=>{});
+  updatePrintFromSelection();
+}
+function livePowerEdit(cell,index,field){
+  const idx=Number(index); if(!medicineData[idx])return;
+  medicineData[idx][field]=String(cell.textContent||'').trim();
+  if(field==='dose'||field==='medicine')applyPowerRuleToRow(idx,true);
+  else {putMeta('offlineMedicines',medicineData).catch(()=>{});updatePrintFromSelection();}
+}
+function commitCellEdit(cell, index, field){
+  livePowerEdit(cell,index,field);
+}
+function selectedRecords(){
+  const chosen=selectedPadDiseaseNames();
+  return [...selectedMedicineRows].sort((a,b)=>a-b)
+    .filter(i=>medicineData[i]&&chosen.includes(String(medicineData[i].disease||'').trim()))
+    .map(i=>medicineData[i]);
+}
+function selectedDiseaseNames(){return [...new Set(selectedRecords().map(r=>String(r.disease||'').trim()).filter(Boolean))]}
+let optionalColumnsHidden = false;
+function toggleOptionalColumns(){
+  optionalColumnsHidden = !optionalColumnsHidden;
+  ['instruction','test','comment'].forEach(function(name){
+    document.querySelectorAll('[data-col="'+name+'"]').forEach(function(el){
+      el.style.display = optionalColumnsHidden ? 'none' : '';
+    });
+  });
+  const button = document.getElementById('hideColumnBtn');
+  if(button) button.textContent = optionalColumnsHidden ? 'Show Column' : 'Hide Column';
+}
+function rowHtml(r,i){
+  const savedRule=findPowerRule(r.dose);
+  if(savedRule)r.instruction=String(savedRule.instruction||'');
+  return '<tr data-row-index=\"'+i+'\">'+
+    '<td><input type="checkbox" aria-label="এই ওষুধ নির্বাচন" '+(selectedMedicineRows.has(i)?'checked':'')+' onchange="toggleMedicineRow('+i+',this.checked)"></td>'+
+    '<td class="editable-cell" contenteditable="true" onblur="commitCellEdit(this,'+i+',\'disease\')">'+escapeHtml(r.disease||'')+'</td>'+
+    '<td class="editable-cell" contenteditable="true" onblur="commitCellEdit(this,'+i+',\'symptom\')">'+escapeHtml(r.symptom||'')+'</td>'+
+    '<td class="editable-cell" data-field="medicine" contenteditable="true" oninput="livePowerEdit(this,'+i+',\'medicine\')" onblur="commitCellEdit(this,'+i+',\'medicine\')">'+escapeHtml(r.medicine||'')+'</td>'+
+    '<td class="editable-cell" data-field="dose" contenteditable="true" oninput="livePowerEdit(this,'+i+',\'dose\')" onblur="commitCellEdit(this,'+i+',\'dose\')">'+escapeHtml(r.dose||'')+'</td>'+
+    '<td class="editable-cell" data-col="instruction" data-field="instruction" contenteditable="true" onblur="commitCellEdit(this,'+i+',\'instruction\')">'+escapeHtml(r.instruction||'')+'</td>'+
+    '<td class="editable-cell" data-col="test" contenteditable="true" onblur="commitCellEdit(this,'+i+',\'test\')">'+escapeHtml(r.test||'')+'</td>'+
+    '<td class="editable-cell" data-col="comment" contenteditable="true" onblur="commitCellEdit(this,'+i+',\'comment\')">'+escapeHtml(r.comment||'')+'</td>'+
+  '</tr>';
+}
+function printRowHtml(r){
+  return '<tr><td>'+escapeHtml(r.disease||'')+'</td><td>'+escapeHtml(r.symptom||'')+'</td><td>'+escapeHtml(r.medicine||'')+'</td><td>'+escapeHtml(r.dose||'')+'</td><td>'+escapeHtml(r.instruction||'')+'</td></tr>';
+}
+function updatePrintFromSelection(){
+  const selected=selectedRecords();
+  const names=selectedDiseaseNames();
+  document.getElementById('printRows').innerHTML=selected.map(printRowHtml).join('');
+  document.getElementById('printProblem').textContent=names.join(', ');
+}
+function renderSelected(){
+  const chosen=selectedPadDiseaseNames();
+  const rows=chosen.length?medicineData.map((r,i)=>({r,i})).filter(x=>chosen.includes(String(x.r.disease||'').trim())):[];
+  document.getElementById('selectedRows').innerHTML=rows.length
+    ? rows.map(x=>rowHtml(x.r,x.i)).join('')
+    : '<tr><td colspan="8" class="empty">'+(selectedMasterDiseases().length?'নির্বাচিত রোগের নামের ওপর ক্লিক করুন।':'প্রথমে রোগের নাম নির্বাচন করুন।')+'</td></tr>';
+  updateDiseaseSummary();updatePrintFromSelection();
+}
+function flushActiveTableEdits(){
+  const active = document.activeElement;
+  if(active && active.classList && active.classList.contains('editable-cell'))active.blur();
+}
+async function nextId(){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('meta','readwrite'),store=tx.objectStore('meta');
+    let newId='';
+    const req=store.get('lastId');
+    req.onsuccess=()=>{
+      const n=Number(req.result?.value||0)+1;
+      newId='HOME-'+String(n).padStart(6,'0');
+      store.put({key:'lastId',value:n});
+    };
+    req.onerror=()=>reject(req.error);
+    tx.oncomplete=()=>resolve(newId);
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error||new Error('ID সংরক্ষণ বাতিল হয়েছে।'));
+  });
+}
+async function updateCounterFromRecords(records){
+  const max=(records||[]).reduce((m,r)=>{
+    const x=String(r.id||'').match(/^HOME-(\d+)$/i);
+    return x?Math.max(m,Number(x[1])):m;
+  },0);
+  const db=await openDB(),tx=db.transaction('meta','readwrite'),store=tx.objectStore('meta'),req=store.get('lastId');
+  req.onsuccess=()=>store.put({key:'lastId',value:Math.max(max,Number(req.result?.value||0))});
+  await txDone(tx);
+}
+function buildPatientDraft(p){
+  const lines=p.selected.map(x=>'ওষুধের নং: '+String(x.serial||'-').trim()+' — নিয়ম: '+(x.instruction||'নির্দেশনা দেওয়া হয়নি'));
+  return 'ডা. হাফসা সুলতানা\nDHMS • BHB, Dhaka\nরেজিঃ নং: 807690\n\nরোগীর নাম: '+p.name+'\nID নং: '+p.id+'\n\n'+(lines.length?lines.join('\n'):'কোনো ওষুধ নির্বাচন করা হয়নি।')+'\n\nবিস্তারিত জানতে ভিজিট করুন: www.hemoallshifa.com';
+}
+async function savePatient(){
+  flushActiveTableEdits();
+  if(medicineData.length)await putMeta('offlineMedicines', medicineData);
+  const payload={name:val('name'),age:val('age'),mobile:val('mobile'),address:val('address'),selected:selectedRecords()};
+  if(!payload.name){showTransientPatientStatus('রোগীর নাম লিখুন।', '#b42318', 2500);return;}
+  if(payload.mobile&&!/^\d{11}$/.test(payload.mobile)){showTransientPatientStatus('মোবাইল নম্বর ১১ সংখ্যার হতে হবে।', '#b42318', 2500);return;}
+  if(!payload.selected.length){showTransientPatientStatus('অন্তত একটি ওষুধের সারিতে ক্লিক মার্ক দিন।', '#b42318', 2500);return;}
+  const id=await nextId();
+  const diseases=[...new Set(payload.selected.map(x=>String(x.disease||'').trim()).filter(Boolean))];
+  const serials=payload.selected.map(x=>String(x.serial||'').trim()).filter(Boolean).join(', ');
+  const record={
+    id,createdAt:new Date().toISOString(),dateText:new Date().toLocaleString('bn-BD'),
+    name:payload.name,age:payload.age,mobile:payload.mobile,address:payload.address,
+    problem:diseases.join(', '),diseases,selected:payload.selected,serials,smsDraft:''
+  };
+  record.smsDraft=buildPatientDraft(record);
+  const db=await openDB(),tx=db.transaction('records','readwrite');
+  tx.objectStore('records').add(record);
+  await txDone(tx);
+  lastSaved=record;
+  document.getElementById('printId').textContent=id;
+  document.getElementById('printName').textContent=payload.name;
+  document.getElementById('printAge').textContent=payload.age;
+  document.getElementById('printMobile').textContent=payload.mobile;
+  document.getElementById('printAddress').textContent=payload.address;
+  document.getElementById('printProblem').textContent=diseases.join(', ');
+  showTransientPatientStatus('✓ অফলাইনে Save হয়েছে। রোগীর ID: '+id, '#067647', 2500);
+  await loadDatabase();
+  showPatientPrompt(record);
+}
+function printPrescription(){
+  flushActiveTableEdits();
+  if(!lastSaved){showTransientPatientStatus('প্রিন্টের আগে রোগীর তথ্য Save করুন।', '#b42318', 2500);return;}
+  window.print();
+}
+function showPatientPrompt(record){
+  document.getElementById('whatsTitle').textContent='রোগীকে SMS পাঠাবেন?';
+  document.getElementById('whatsInfo').textContent='রোগী '+record.name+' | ID '+record.id+'। রোগীকে মেসেজ পাঠাতে YES চাপুন।';
+  document.getElementById('patientConfirmActions').style.display='grid';
+  document.getElementById('patientChannelActions').style.display='none';
+  document.getElementById('whatsModal').style.display='flex';
+}
+function showPatientChannels(){
+  document.getElementById('patientConfirmActions').style.display='none';
+  document.getElementById('patientChannelActions').style.display='grid';
+}
+function sendWhatsApp(){
+  if(!lastSaved){showTransientPatientStatus('আগে রোগীর তথ্য Save করুন।', '#b42318', 2500);return;}
+  const n=normalizePhone(clinicWhatsAppNumber||DEFAULT_CLINIC_WHATSAPP);
+  if(n)window.open('https://wa.me/'+n+'?text='+encodeURIComponent(lastSaved.smsDraft),'_blank');
+}
+function openPatientWhatsApp(){
+  if(!lastSaved||!lastSaved.mobile)return;
+  const n=normalizePhone(lastSaved.mobile);
+  if(n){closeWhatsModal();window.open('https://wa.me/'+n+'?text='+encodeURIComponent(lastSaved.smsDraft),'_blank');}
+}
+function openPatientSMS(){
+  if(!lastSaved||!lastSaved.mobile)return;
+  const num=String(lastSaved.mobile).replace(/[^0-9+]/g,'');
+  if(num){closeWhatsModal();window.location.href='sms:'+num+'?body='+encodeURIComponent(lastSaved.smsDraft);}
+}
+function normalizePhone(v){
+  let n=String(v||'').replace(/\D/g,'');
+  if(n.startsWith('00'))n=n.slice(2);
+  if(n.startsWith('0'))n='88'+n;
+  return n.length>=11?n:'';
+}
+function closeWhatsModal(){document.getElementById('whatsModal').style.display='none'}
+function openWhatsAppSettings(){
+  document.getElementById('clinicWhatsAppInput').value=clinicWhatsAppNumber||DEFAULT_CLINIC_WHATSAPP;
+  document.getElementById('whatsappSettingsModal').style.display='flex';
+}
+function closeWhatsAppSettings(){document.getElementById('whatsappSettingsModal').style.display='none'}
+async function saveWhatsAppSettings(){
+  const raw=document.getElementById('clinicWhatsAppInput').value.trim();
+  if(!normalizePhone(raw))return;
+  await putMeta('clinicWhatsApp',raw);
+  clinicWhatsAppNumber=raw;
+  closeWhatsAppSettings();
+}
+function toggleDatabase(){
+  document.body.classList.add('data-view');
+  document.getElementById('databaseSection').style.display='block';
+  loadDatabase();
+}
+function backHome(){
+  document.body.classList.remove('data-view');
+  document.getElementById('databaseSection').style.display='none';
+}
+function openMessagesView(){
+  document.body.classList.add('messages-view');document.body.classList.remove('data-view');
+  document.getElementById('messagesSection').style.display='block';
+}
+function closeMessagesView(){
+  document.body.classList.remove('messages-view');document.getElementById('messagesSection').style.display='none';
+}
+function setDbStatus(msg){
+  const el=document.getElementById('dbStatus');
+  if(!el)return;
+  if(!msg){el.textContent='';el.classList.add('is-hidden');}
+  else{el.textContent=msg;el.classList.remove('is-hidden');}
+}
+async function loadDatabase(){renderDatabase(await dbAll())}
+async function searchById(){
+  const q=val('idSearch').toUpperCase();
+  if(!q){loadDatabase();return;}
+  const rows=await dbAll();
+  renderDatabase(rows.filter(r=>String(r.id||'').toUpperCase().includes(q)));
+}
+function renderDatabase(rows){
+  const body=document.getElementById('databaseRows');
+  setDbStatus('');
+  body.innerHTML=rows.length
+    ? rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.dateText||new Date(r.createdAt).toLocaleString())+'</td><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.age)+'</td><td>'+escapeHtml(r.mobile)+'</td><td>'+escapeHtml(r.problem)+'</td><td>'+escapeHtml(r.serials)+'</td><td><button class="secondary" type="button" onclick="showSmsDraft(\''+escapeJs(r.id)+'\')">View SMS</button></td><td><button class="secondary" type="button" onclick="deleteRecord(\''+escapeJs(r.id)+'\')">Delete</button></td></tr>').join('')
+    : '<tr><td colspan="9" class="empty">কোনো ডাটা নেই।</td></tr>';
+}
+async function deleteRecord(id){
+  if(!confirm('এই রেকর্ডটি মুছে ফেলবেন?'))return;
+  const db=await openDB(),tx=db.transaction('records','readwrite');
+  tx.objectStore('records').delete(id);
+  await txDone(tx);
+  await loadDatabase();
+}
+async function cleanData(){
+  if(!confirm('সব রোগীর ডাটা মুছে যাবে। নিশ্চিত?'))return;
+  const db=await openDB(),tx=db.transaction('records','readwrite');
+  tx.objectStore('records').clear();
+  await txDone(tx);
+  renderDatabase([]);
+}
+async function exportData(){
+  const records=await dbAll(),data={app:'Homeo Indexbd',version:2,exportedAt:new Date().toISOString(),records,medicines:medicineData,checkedIndices:[...selectedMedicineRows],powerRules};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Offline_Indexdb_Patients_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();URL.revokeObjectURL(url);
+}
+async function importData(event){
+  const file=event.target.files?.[0];
+  if(!file)return;
+  const parsed=JSON.parse(await file.text()),records=Array.isArray(parsed)?parsed:parsed.records;
+  if(!Array.isArray(records))return;
+  if(Array.isArray(parsed.medicines)){medicineData=parsed.medicines;await putMeta('offlineMedicines',medicineData);}
+  if(Array.isArray(parsed.checkedIndices)){selectedMedicineRows=new Set(parsed.checkedIndices.map(Number));await putMeta('offlineCheckedIndices',[...selectedMedicineRows]);}
+  if(Array.isArray(parsed.powerRules)){powerRules=normalizeSavedPowerRules(parsed.powerRules);await putMeta('powerRules',powerRules);}
+  const db=await openDB(),tx=db.transaction('records','readwrite'),store=tx.objectStore('records');
+  for(const r of records){
+    if(!r||!/^HOME-\d+$/i.test(String(r.id||'')))continue;
+    store.put({...r,selected:Array.isArray(r.selected)?r.selected:[]});
+  }
+  await txDone(tx);
+  await updateCounterFromRecords(await dbAll());
+  await loadDatabase();
+  event.target.value='';
+}
+async function showSmsDraft(id){
+  const r=await dbGet(id);if(!r)return;
+  currentSmsId=id;
+  document.getElementById('smsInfo').textContent=r.name+' | '+r.id;
+  document.getElementById('smsDraftText').value=r.smsDraft||buildPatientDraft(r);
+  document.getElementById('smsModal').style.display='flex';
+}
+async function saveSmsDraft(){
+  if(!currentSmsId)return;
+  const r=await dbGet(currentSmsId);if(!r)return;
+  r.smsDraft=document.getElementById('smsDraftText').value;
+  const db=await openDB(),tx=db.transaction('records','readwrite');
+  tx.objectStore('records').put(r);
+  await txDone(tx);
+}
+async function copySmsDraft(){
+  const text=document.getElementById('smsDraftText').value;
+  try{await navigator.clipboard.writeText(text)}catch(e){document.getElementById('smsDraftText').select();document.execCommand('copy')}
+}
+function closeSmsModal(){document.getElementById('smsModal').style.display='none'}
+
+function openPowerModal(){
+  powerRules=normalizeSavedPowerRules(powerRules);
+  document.getElementById('powerValue').value='';
+  document.getElementById('powerInstruction').value='';
+  document.getElementById('powerStatus').textContent='';
+  loadPowerRuleIntoModal();
+  renderPowerRulesList();
+  document.getElementById('powerModal').style.display='flex';
+}
+function loadPowerRuleIntoModal(){
+  const power=normalizePower(document.getElementById('powerValue').value);
+  const found=findPowerRule(power);
+  document.getElementById('powerInstruction').value=found?String(found.instruction||''):'';
+  const status=document.getElementById('powerStatus');
+  if(status)status.textContent=found?'এই শক্তির আগের নিয়ম লোড হয়েছে। পরিবর্তন করে Save করতে পারবেন।':'';
+}
+function clearPowerForm(){
+  document.getElementById('powerValue').value='';
+  document.getElementById('powerInstruction').value='';
+  document.getElementById('powerStatus').textContent='নতুন শক্তির নিয়ম লিখুন।';
+  document.getElementById('powerValue').focus();
+}
+function renderPowerRulesList(){
+  const host=document.getElementById('savedPowerRulesList'); if(!host)return;
+  powerRules=normalizeSavedPowerRules(powerRules);
+  if(!powerRules.length){host.innerHTML='<p class="muted">এখনো কোনো শক্তির নিয়ম সংরক্ষণ করা হয়নি।</p>';return;}
+  host.innerHTML='<div style="display:grid;gap:8px">'+powerRules.slice().sort((a,b)=>a.power.localeCompare(b.power,undefined,{numeric:true})).map(x=>
+    '<div style="border:1px solid #dbe3ec;border-radius:8px;padding:9px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+    '<strong style="min-width:48px">'+escapeHtml(x.power)+'</strong><span style="flex:1;min-width:150px">'+escapeHtml(x.instruction)+'</span>'+
+    '<button class="secondary" type="button" onclick="editPowerRule(\''+escapeHtml(x.power).replace(/'/g,"\\'")+'\')">EDIT</button>'+
+    '<button class="secondary" type="button" onclick="deletePowerRule(\''+escapeHtml(x.power).replace(/'/g,"\\'")+'\')">মুছুন</button></div>'
+  ).join('')+'</div>';
+}
+function editPowerRule(power){
+  const found=findPowerRule(power); if(!found)return;
+  document.getElementById('powerValue').value=found.power;
+  document.getElementById('powerInstruction').value=found.instruction;
+  document.getElementById('powerStatus').textContent=found.power+' শক্তির নিয়ম সম্পাদনা করছেন। পরিবর্তন করে Save করুন।';
+  document.getElementById('powerStatus').style.color='#175cd3';
+  document.getElementById('powerValue').focus();
+}
+async function deletePowerRule(power){
+  if(!confirm(power+' শক্তির সংরক্ষিত নিয়ম মুছে ফেলবেন?'))return;
+  powerRules=powerRules.filter(x=>normalizePower(x.power)!==normalizePower(power));
+  await putMeta('powerRules',powerRules);
+  renderPowerRulesList();
+  document.getElementById('powerStatus').textContent=power+' শক্তির নিয়ম মুছে ফেলা হয়েছে।';
+  document.getElementById('powerStatus').style.color='#067647';
+}
+function closePowerModal(){document.getElementById('powerModal').style.display='none';}
+async function savePowerRule(){
+  const power=normalizePower(document.getElementById('powerValue').value);
+  const instruction=String(document.getElementById('powerInstruction').value||'').trim();
+  const status=document.getElementById('powerStatus');
+  if(!power||!instruction){status.textContent='শক্তি ও খাওয়ার নিয়ম লিখুন।';status.style.color='#b42318';return;}
+  powerRules=normalizeSavedPowerRules(powerRules);
+  const existing=powerRules.findIndex(x=>normalizePower(x.power)===power);
+  const item={power,instruction};
+  if(existing>=0)powerRules[existing]=item;else powerRules.push(item);
+  await putMeta('powerRules',powerRules);
+  medicineData.forEach(r=>{if(normalizePower(r.dose)===power)r.instruction=instruction;});
+  await putMeta('offlineMedicines',medicineData);
+  renderSelected();
+  status.textContent='✓ '+power+' শক্তির সাধারণ নিয়ম সংরক্ষণ হয়েছে। যেকোনো ওষুধে এই শক্তি লিখলে নিয়মটি আসবে।';status.style.color='#067647';
+  renderPowerRulesList();
+}
+
+window.addEventListener('load',()=>{
+  openDB().then(async()=>{
+    clinicWhatsAppNumber = String(await getMeta('clinicWhatsApp') || DEFAULT_CLINIC_WHATSAPP);
+    const savedPowerRules = await getMeta('powerRules');
+    powerRules = normalizeSavedPowerRules(savedPowerRules);
+    await putMeta('powerRules', powerRules);
+    const cached = await getMeta('offlineMedicines');
+    const savedIdx = await getMeta('offlineCheckedIndices');
+    if(Array.isArray(cached) && cached.length){
+      medicineData = cached;
+      selectedMedicineRows = new Set(Array.isArray(savedIdx) ? savedIdx.map(Number) : []);
+      renderDiseases();
+    }
+    await loadDatabase();
+  });
+});
+
+function initTableColumnResizers() {
+  document.querySelectorAll('.table-wrap table').forEach(table => {
+    if (table.dataset.resizeReady === '1') return;
+    table.dataset.resizeReady = '1';
+
+    const headers = table.querySelectorAll('thead th');
+
+    headers.forEach((th, index) => {
+      const handle = document.createElement('span');
+      handle.className = 'col-resize-handle';
+      handle.title = 'মাউস দিয়ে টেনে কলাম ছোট-বড় করুন';
+      th.appendChild(handle);
+
+      handle.addEventListener('pointerdown', function(e) {
+        if (e.button !== 0) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const startX = e.clientX;
+        const startWidth = th.getBoundingClientRect().width;
+        const wrap = table.closest('.table-wrap');
+
+        if (wrap) wrap.classList.add('is-resizing');
+
+        function move(ev) {
+          const width = Math.max(
+            45,
+            Math.round(startWidth + ev.clientX - startX)
+          );
+
+          th.style.width = width + 'px';
+          th.style.minWidth = width + 'px';
+
+          table.querySelectorAll('tbody tr').forEach(row => {
+            const cell = row.children[index];
+            if (cell) {
+              cell.style.width = width + 'px';
+              cell.style.minWidth = width + 'px';
+            }
+          });
+        }
+
+        function stop() {
+          document.removeEventListener('pointermove', move);
+          document.removeEventListener('pointerup', stop);
+          document.removeEventListener('pointercancel', stop);
+          if (wrap) wrap.classList.remove('is-resizing');
+        }
+
+        document.addEventListener('pointermove', move);
+        document.addEventListener('pointerup', stop);
+        document.addEventListener('pointercancel', stop);
+      });
+    });
+  });
+}
+
+window.addEventListener('load', function() {
+  initTableColumnResizers();
+});
+
+</script>
+</body>
+</html>
